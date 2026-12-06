@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Generates the Lumen AI Android project: Capacitor shell + LumenDevice plugin
-# (matches helpers/nativeBridge.tsx: window.Capacitor.Plugins.LumenDevice).
 set -euo pipefail
 PKG=app/lumen/ai
 J=android/app/src/main/java/$PKG
@@ -11,571 +9,241 @@ cat > package.json <<'EOF'
 EOF
 
 cat > capacitor.config.json <<'EOF'
-{
-  "appId": "app.lumen.ai",
-  "appName": "Lumen AI",
-  "webDir": "www",
-  "server": { "url": "https://lumen-assistant.floot.app", "androidScheme": "https", "allowNavigation": ["lumen-assistant.floot.app", "*.floot.app"] },
-  "android": { "allowMixedContent": false }
-}
+{"appId":"app.lumen.ai","appName":"Lumen AI","webDir":"www","server":{"url":"https://lumen-assistant.floot.app","androidScheme":"https","allowNavigation":["lumen-assistant.floot.app","*.floot.app"]},"android":{"allowMixedContent":false}}
 EOF
 
 mkdir -p www
-cat > www/index.html <<'EOF'
-<!doctype html><html><head><meta charset="utf-8"><title>Lumen AI</title></head><body style="background:#02060f"></body></html>
-EOF
+echo '<!doctype html><title>Lumen AI</title>' > www/index.html
 
 npm install --no-audit --no-fund
 npx cap add android
 
-mkdir -p "$J" "$R/xml" "$R/values"
+mkdir -p "$J" "$R/xml" "$R/values" /tmp/lumen_overlay
 
-cat > "$R/values/lumen_strings.xml" <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="lumen_admin_label">Lumen AI</string>
-    <string name="lumen_admin_desc">Lets Lumen lock the screen, manage permissions and apply device policies when you ask.</string>
-    <string name="lumen_accessibility_label">Lumen AI controls</string>
-    <string name="lumen_accessibility_desc">Lets Lumen read what is on screen, tap, type, swipe and press Home/Back/Recents when you ask.</string>
-    <string name="lumen_notifications_label">Lumen AI notifications</string>
-</resources>
-EOF
+base64 -d <<'LUMENB64' | tar xz -C /tmp/lumen_overlay
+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
+LUMENB64
 
-cat > "$R/xml/device_admin.xml" <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-policies>
-        <force-lock />
-        <limit-password />
-        <watch-login />
-        <reset-password />
-        <wipe-data />
-        <disable-camera />
-        <disable-keyguard-features />
-        <expire-password />
-    </uses-policies>
-</device-admin>
-EOF
-
-cat > "$R/xml/accessibility_service_config.xml" <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeAllMask"
-    android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagRequestFilterKeyEvents"
-    android:canRetrieveWindowContent="true"
-    android:canPerformGestures="true"
-    android:canTakeScreenshot="true"
-    android:canRequestTouchExplorationMode="false"
-    android:notificationTimeout="100"
-    android:description="@string/lumen_accessibility_desc" />
-EOF
-
-cat > "$J/LumenAdminReceiver.java" <<'EOF'
-package app.lumen.ai;
-
-import android.app.admin.DeviceAdminReceiver;
-import android.content.Context;
-import android.content.Intent;
-
-public class LumenAdminReceiver extends DeviceAdminReceiver {
-    @Override
-    public CharSequence onDisableRequested(Context context, Intent intent) {
-        return "Lumen will lose screen-lock, permission and policy control.";
-    }
-
-    @Override
-    public void onEnabled(Context context, Intent intent) {
-        super.onEnabled(context, intent);
-        LumenDevicePlugin.onAdminEnabled(context);
-    }
-}
-EOF
-
-cat > "$J/LumenAccessibilityService.java" <<'EOF'
-package app.lumen.ai;
-
-import android.accessibilityservice.AccessibilityService;
-import android.accessibilityservice.GestureDescription;
-import android.content.Context;
-import android.content.Intent;
-import android.graphics.Path;
-import android.os.Bundle;
-import android.provider.Settings;
-import android.view.accessibility.AccessibilityEvent;
-import android.view.accessibility.AccessibilityNodeInfo;
-
-public class LumenAccessibilityService extends AccessibilityService {
-    private static volatile LumenAccessibilityService instance;
-
-    @Override protected void onServiceConnected() { instance = this; }
-    @Override public boolean onUnbind(Intent intent) { instance = null; return super.onUnbind(intent); }
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
-    @Override public void onInterrupt() { }
-
-    static boolean isEnabled(Context c) {
-        String enabled = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (enabled == null) return false;
-        String pkg = c.getPackageName();
-        return enabled.contains(pkg + "/" + LumenAccessibilityService.class.getName());
-    }
-
-    static boolean global(int action) { return instance != null && instance.performGlobalAction(action); }
-
-    static String readScreen() {
-        if (instance == null) return "";
-        StringBuilder sb = new StringBuilder();
-        walk(instance.getRootInActiveWindow(), sb, 0);
-        return sb.length() > 6000 ? sb.substring(0, 6000) : sb.toString();
-    }
-
-    private static void walk(AccessibilityNodeInfo n, StringBuilder sb, int depth) {
-        if (n == null || depth > 40) return;
-        CharSequence t = n.getText();
-        CharSequence d = n.getContentDescription();
-        if (t != null && t.length() > 0) sb.append(t).append('\n');
-        else if (d != null && d.length() > 0) sb.append(d).append('\n');
-        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChild(i), sb, depth + 1);
-    }
-
-    static boolean clickText(String text) {
-        if (instance == null || text == null) return false;
-        AccessibilityNodeInfo root = instance.getRootInActiveWindow();
-        if (root == null) return false;
-        for (AccessibilityNodeInfo node : root.findAccessibilityNodeInfosByText(text)) {
-            AccessibilityNodeInfo p = node;
-            while (p != null && !p.isClickable()) p = p.getParent();
-            if (p != null && p.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
-        }
-        return false;
-    }
-
-    static boolean typeText(String text) {
-        if (instance == null) return false;
-        AccessibilityNodeInfo f = instance.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
-        if (f == null) return false;
-        Bundle b = new Bundle();
-        b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
-        return f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
-    }
-
-    static boolean tap(float x, float y) { return swipe(x, y, x, y, 60); }
-
-    static boolean swipe(float x1, float y1, float x2, float y2, long ms) {
-        if (instance == null) return false;
-        Path p = new Path();
-        p.moveTo(x1, y1);
-        if (x1 != x2 || y1 != y2) p.lineTo(x2, y2);
-        GestureDescription.Builder gb = new GestureDescription.Builder();
-        gb.addStroke(new GestureDescription.StrokeDescription(p, 0, Math.max(ms, 1)));
-        return instance.dispatchGesture(gb.build(), null, null);
-    }
-}
-EOF
-
-cat > "$J/LumenNotificationListener.java" <<'EOF'
-package app.lumen.ai;
-
-import android.content.pm.PackageManager;
-import android.service.notification.NotificationListenerService;
-import android.service.notification.StatusBarNotification;
-
-import java.util.LinkedHashSet;
-import java.util.Set;
-
-public class LumenNotificationListener extends NotificationListenerService {
-    private static volatile LumenNotificationListener instance;
-
-    @Override public void onListenerConnected() { instance = this; }
-    @Override public void onListenerDisconnected() { instance = null; }
-
-    static boolean isEnabled() { return instance != null; }
-
-    static String summary() {
-        if (instance == null) return "Notification access not granted";
-        StatusBarNotification[] list;
-        try { list = instance.getActiveNotifications(); } catch (Exception e) { return "Could not read notifications"; }
-        if (list == null || list.length == 0) return "No active notifications";
-        PackageManager pm = instance.getPackageManager();
-        Set<String> apps = new LinkedHashSet<>();
-        for (StatusBarNotification n : list) {
-            try { apps.add(pm.getApplicationLabel(pm.getApplicationInfo(n.getPackageName(), 0)).toString()); }
-            catch (PackageManager.NameNotFoundException e) { apps.add(n.getPackageName()); }
-            if (apps.size() >= 6) break;
-        }
-        return list.length + " notification" + (list.length == 1 ? "" : "s") + ": " + String.join(", ", apps);
-    }
-}
-EOFcat > "$J/LumenDevicePlugin.java" <<'EOF'
-package app.lumen.ai;
-
-import android.app.AlarmManager;
-import android.app.NotificationManager;
-import android.app.admin.DevicePolicyManager;
-import android.content.ComponentName;
-import android.content.Context;
-import android.content.Intent;
-import android.hardware.camera2.CameraAccessException;
-import android.hardware.camera2.CameraManager;
-import android.media.AudioManager;
-import android.net.Uri;
-import android.os.Build;
-import android.provider.AlarmClock;
-import android.provider.Settings;
-import android.telephony.SmsManager;
-import android.view.KeyEvent;
-
-import com.getcapacitor.JSObject;
-import com.getcapacitor.Plugin;
-import com.getcapacitor.PluginCall;
-import com.getcapacitor.PluginMethod;
-import com.getcapacitor.annotation.CapacitorPlugin;
-import com.getcapacitor.annotation.Permission;
-import com.getcapacitor.annotation.PermissionCallback;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-
-/**
- * Bridges helpers/nativeBridge.tsx (website) to the Android device.
- * run({id, arg}) -> { ok, message }; permStatus/permRequest({id}) -> { state }.
- */
-@CapacitorPlugin(
-    name = "LumenDevice",
-    permissions = {
-        @Permission(strings = { "android.permission.CALL_PHONE" }, alias = "phone"),
-        @Permission(strings = { "android.permission.SEND_SMS" }, alias = "sms"),
-        @Permission(strings = { "android.permission.READ_CONTACTS" }, alias = "contacts"),
-    }
-)
-public class LumenDevicePlugin extends Plugin {
-    private static final int GLOBAL_BACK = 1, GLOBAL_HOME = 2, GLOBAL_RECENTS = 3, GLOBAL_LOCK = 8, GLOBAL_SCREENSHOT = 9;
-
-    private DevicePolicyManager dpm() { return (DevicePolicyManager) getContext().getSystemService(Context.DEVICE_POLICY_SERVICE); }
-    private ComponentName admin() { return new ComponentName(getContext(), LumenAdminReceiver.class); }
-    private boolean adminActive() { return dpm().isAdminActive(admin()); }
-    private boolean isOwner() { return dpm().isDeviceOwnerApp(getContext().getPackageName()); }
-
-    static void onAdminEnabled(Context c) {
-        // Hook for applying default policies once Device Admin / Device Owner is confirmed active. No policy is forced here.
-    }
-
-    private boolean hasRoot() {
-        Process p = null;
-        try {
-            p = Runtime.getRuntime().exec(new String[]{"su", "-c", "id"});
-            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
-            String line = r.readLine();
-            return p.waitFor() == 0 && line != null && line.contains("uid=0");
-        } catch (Exception e) {
-            return false;
-        } finally {
-            if (p != null) p.destroy();
-        }
-    }
-
-    private boolean runAsRoot(String cmd) {
-        try {
-            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
-            return p.waitFor() == 0;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private void ok(PluginCall call, String msg) { JSObject o = new JSObject(); o.put("ok", true); o.put("message", msg); call.resolve(o); }
-    private void fail(PluginCall call, String msg) { JSObject o = new JSObject(); o.put("ok", false); o.put("message", msg); call.resolve(o); }
-    private void needAccessibility(PluginCall call, boolean success) { if (success) ok(call, "Done"); else fail(call, "Turn on Accessibility first"); }
-    private void openSettings(String action) { Intent i = new Intent(action); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i); }
-
-    @PluginMethod
-    public void run(PluginCall call) {
-        String id = call.getString("id", "");
-        String arg = call.getString("arg", "");
-        switch (id == null ? "" : id) {
-            case "lock":
-                if (adminActive()) { dpm().lockNow(); ok(call, "Screen locked"); }
-                else needAccessibility(call, LumenAccessibilityService.global(GLOBAL_LOCK));
-                return;
-            case "call": {
-                if (arg == null || arg.isEmpty()) { fail(call, "No number given"); return; }
-                if (getContext().checkSelfPermission("android.permission.CALL_PHONE") != android.content.pm.PackageManager.PERMISSION_GRANTED) { fail(call, "Phone permission not granted"); return; }
-                Intent i = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(arg)));
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(i);
-                ok(call, "Calling " + arg);
-                return;
-            }
-            case "sms": {
-                int sep = arg == null ? -1 : arg.indexOf('|');
-                if (sep < 0) { fail(call, "Expected number|message"); return; }
-                if (getContext().checkSelfPermission("android.permission.SEND_SMS") != android.content.pm.PackageManager.PERMISSION_GRANTED) { fail(call, "SMS permission not granted"); return; }
-                try {
-                    SmsManager.getDefault().sendTextMessage(arg.substring(0, sep), null, arg.substring(sep + 1), null, null);
-                    ok(call, "SMS sent");
-                } catch (Exception e) { fail(call, "SMS failed: " + e.getMessage()); }
-                return;
-            }
-            case "flashlight": {
-                try {
-                    CameraManager cm = (CameraManager) getContext().getSystemService(Context.CAMERA_SERVICE);
-                    String camId = cm.getCameraIdList()[0];
-                    cm.setTorchMode(camId, !"off".equals(arg));
-                    ok(call, "off".equals(arg) ? "Flashlight off" : "Flashlight on");
-                } catch (CameraAccessException e) { fail(call, "No flash available"); }
-                return;
-            }
-            case "volume": {
-                try {
-                    AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    int pct = Math.max(0, Math.min(100, Integer.parseInt(arg)));
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(max * pct / 100f), 0);
-                    ok(call, "Volume set to " + pct + "%");
-                } catch (Exception e) { fail(call, "Could not set volume"); }
-                return;
-            }
-            case "brightness": {
-                if (!Settings.System.canWrite(getContext())) { fail(call, "Grant Modify system settings first"); return; }
-                try {
-                    int pct = Math.max(1, Math.min(100, Integer.parseInt(arg)));
-                    Settings.System.putInt(getContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, Math.round(pct * 255f / 100f));
-                    ok(call, "Brightness set to " + pct + "%");
-                } catch (Exception e) { fail(call, "Could not set brightness"); }
-                return;
-            }
-            case "rotation":
-                if (!Settings.System.canWrite(getContext())) { fail(call, "Grant Modify system settings first"); return; }
-                Settings.System.putInt(getContext().getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, "auto".equals(arg) ? 1 : 0);
-                ok(call, "auto".equals(arg) ? "Auto-rotate on" : "Auto-rotate off");
-                return;
-            case "ringer":
-                try {
-                    AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-                    int mode = "silent".equals(arg) ? AudioManager.RINGER_MODE_SILENT : "vibrate".equals(arg) ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_NORMAL;
-                    am.setRingerMode(mode);
-                    ok(call, "Ringer: " + arg);
-                } catch (SecurityException e) { fail(call, "Grant Do Not Disturb access first"); }
-                return;
-            case "dnd": {
-                NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
-                if (!nm.isNotificationPolicyAccessGranted()) { fail(call, "Grant Do Not Disturb access first"); return; }
-                nm.setInterruptionFilter("on".equals(arg) ? NotificationManager.INTERRUPTION_FILTER_NONE : NotificationManager.INTERRUPTION_FILTER_ALL);
-                ok(call, "on".equals(arg) ? "Do Not Disturb on" : "Do Not Disturb off");
-                return;
-            }
-            case "media": {
-                AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-                int code = "next".equals(arg) ? KeyEvent.KEYCODE_MEDIA_NEXT : "prev".equals(arg) ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
-                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
-                ok(call, "Media: " + arg);
-                return;
-            }
-            case "alarm": {
-                Intent i = new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_MESSAGE, "Lumen").putExtra(AlarmClock.EXTRA_SKIP_UI, true);
-                try {
-                    String[] hm = arg.split(":");
-                    i.putExtra(AlarmClock.EXTRA_HOUR, Integer.parseInt(hm[0])).putExtra(AlarmClock.EXTRA_MINUTES, Integer.parseInt(hm[1]));
-                } catch (Exception e) { fail(call, "Expected HH:MM"); return; }
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(i);
-                ok(call, "Alarm set for " + arg);
-                return;
-            }
-            case "openapp": {
-                Intent li = getContext().getPackageManager().getLaunchIntentForPackage(arg);
-                if (li == null) { fail(call, "App not found: " + arg); return; }
-                li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(li);
-                ok(call, "Opened " + arg);
-                return;
-            }
-            case "settings": openSettings(Settings.ACTION_SETTINGS); ok(call, "Opened Settings"); return;
-            case "wifi": openSettings(Build.VERSION.SDK_INT >= 29 ? Settings.Panel.ACTION_WIFI : Settings.ACTION_WIFI_SETTINGS); ok(call, "Opened Wi-Fi"); return;
-            case "bluetooth": openSettings(Settings.ACTION_BLUETOOTH_SETTINGS); ok(call, "Opened Bluetooth"); return;
-            case "home": needAccessibility(call, LumenAccessibilityService.global(GLOBAL_HOME)); return;
-            case "back": needAccessibility(call, LumenAccessibilityService.global(GLOBAL_BACK)); return;
-            case "recents": needAccessibility(call, LumenAccessibilityService.global(GLOBAL_RECENTS)); return;
-            case "screenshot": needAccessibility(call, LumenAccessibilityService.global(GLOBAL_SCREENSHOT)); return;
-            case "notifications": ok(call, LumenNotificationListener.summary()); return;
-            case "readscreen": ok(call, LumenAccessibilityService.readScreen()); return;
-            case "clicktext": ok(call, LumenAccessibilityService.clickText(arg) ? "Tapped \"" + arg + "\"" : "Not found: " + arg); return;
-            case "typetext": ok(call, LumenAccessibilityService.typeText(arg) ? "Typed" : "No focused field"); return;
-            case "tap":
-                try { String[] xy = arg.split(","); needAccessibility(call, LumenAccessibilityService.tap(Float.parseFloat(xy[0]), Float.parseFloat(xy[1]))); }
-                catch (Exception e) { fail(call, "Expected x,y"); }
-                return;
-            case "swipe":
-                try { String[] p = arg.split(","); needAccessibility(call, LumenAccessibilityService.swipe(Float.parseFloat(p[0]), Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]), 300)); }
-                catch (Exception e) { fail(call, "Expected x1,y1,x2,y2"); }
-                return;
-            case "rootrun":
-                if (!hasRoot()) { fail(call, "No root access on this device"); return; }
-                ok(call, runAsRoot(arg) ? "Root command ran" : "Root command failed");
-                return;
-            default: fail(call, "Unknown action: " + id);
-        }
-    }
-
-    @PluginMethod
-    public void permStatus(PluginCall call) {
-        JSObject o = new JSObject();
-        o.put("state", stateOf(call.getString("id", "")));
-        call.resolve(o);
-    }
-
-    @PluginMethod
-    public void permRequest(PluginCall call) {
-        String id = call.getString("id", "");
-        switch (id == null ? "" : id) {
-            case "deviceadmin": {
-                Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                    .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin())
-                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Lumen AI device control");
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(i);
-                break;
-            }
-            case "accessibility": openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS); break;
-            case "overlay": openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION); break;
-            case "notiflistener": openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); break;
-            case "usage": openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS); break;
-            case "writesettings": openSettings(Settings.ACTION_MANAGE_WRITE_SETTINGS); break;
-            case "dnd": openSettings(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS); break;
-            case "battery": openSettings(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); break;
-            case "exactalarm": if (Build.VERSION.SDK_INT >= 31) openSettings(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM); break;
-            case "phone": requestPermissionForAlias("phone", call, "permCb"); return;
-            case "sms": requestPermissionForAlias("sms", call, "permCb"); return;
-            case "contacts": requestPermissionForAlias("contacts", call, "permCb"); return;
-            default: break;
-        }
-        JSObject o = new JSObject();
-        o.put("state", stateOf(id));
-        call.resolve(o);
-    }
-
-    @PermissionCallback
-    private void permCb(PluginCall call) {
-        JSObject o = new JSObject();
-        o.put("state", stateOf(call.getString("id", "")));
-        call.resolve(o);
-    }
-
-    private String stateOf(String id) {
-        Context c = getContext();
-        switch (id == null ? "" : id) {
-            case "deviceadmin": return adminActive() ? "granted" : "prompt";
-            case "accessibility": return LumenAccessibilityService.isEnabled(c) ? "granted" : "prompt";
-            case "overlay": return Settings.canDrawOverlays(c) ? "granted" : "prompt";
-            case "notiflistener": return LumenNotificationListener.isEnabled() ? "granted" : "prompt";
-            case "usage": {
-                android.app.AppOpsManager ops = (android.app.AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
-                int mode = ops.unsafeCheckOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), c.getPackageName());
-                return mode == android.app.AppOpsManager.MODE_ALLOWED ? "granted" : "prompt";
-            }
-            case "writesettings": return Settings.System.canWrite(c) ? "granted" : "prompt";
-            case "dnd": {
-                NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-                return nm.isNotificationPolicyAccessGranted() ? "granted" : "prompt";
-            }
-            case "battery": {
-                android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
-                return pm.isIgnoringBatteryOptimizations(c.getPackageName()) ? "granted" : "prompt";
-            }
-            case "exactalarm": {
-                if (Build.VERSION.SDK_INT < 31) return "granted";
-                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-                return am.canScheduleExactAlarms() ? "granted" : "prompt";
-            }
-            case "phone": return c.checkSelfPermission("android.permission.CALL_PHONE") == android.content.pm.PackageManager.PERMISSION_GRANTED ? "granted" : "prompt";
-            case "sms": return c.checkSelfPermission("android.permission.SEND_SMS") == android.content.pm.PackageManager.PERMISSION_GRANTED ? "granted" : "prompt";
-            case "contacts": return c.checkSelfPermission("android.permission.READ_CONTACTS") == android.content.pm.PackageManager.PERMISSION_GRANTED ? "granted" : "prompt";
-            default: return "unsupported";
-        }
-    }
-
-    @PluginMethod
-    public void status(PluginCall call) {
-        JSObject o = new JSObject();
-        o.put("deviceAdmin", adminActive());
-        o.put("deviceOwner", isOwner());
-        o.put("accessibility", LumenAccessibilityService.isEnabled(getContext()));
-        o.put("notifications", LumenNotificationListener.isEnabled());
-        o.put("root", hasRoot());
-        call.resolve(o);
-    }cat > "$J/MainActivity.java" <<'EOF'
-package app.lumen.ai;
-
-import android.os.Bundle;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(LumenDevicePlugin.class);
-        super.onCreate(savedInstanceState);
-    }
-}
-EOF
-
-python3 - <<'PY'
-p = 'android/app/src/main/AndroidManifest.xml'
-s = open(p).read()
-
-if 'xmlns:tools=' not in s:
-    s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
-
-perms = '''<uses-permission android:name="android.permission.CALL_PHONE" />
-    <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.SET_ALARM" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-    </queries>
-    '''
-
-comps = '''<receiver android:name=".LumenAdminReceiver" android:exported="true" android:label="@string/lumen_admin_label"
-        android:description="@string/lumen_admin_desc" android:permission="android.permission.BIND_DEVICE_ADMIN">
-        <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin" />
-        <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
-    </receiver>
-    <service android:name=".LumenAccessibilityService" android:exported="true" android:label="@string/lumen_accessibility_label"
-        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-        <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
-        <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />
-    </service>
-    <service android:name=".LumenNotificationListener" android:exported="true" android:label="@string/lumen_notifications_label"
-        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-        <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
-    </service>
-    '''
-
-assert '<application' in s and '</application>' in s
-s = s.replace('<application', perms + '<application', 1)
-s = s.replace('</application>', comps + '</application>', 1)
-open(p, 'w').write(s)
-PY
+cp /tmp/lumen_overlay/res/values/lumen_strings.xml "$R/values/"
+cp /tmp/lumen_overlay/res/xml/device_admin.xml "$R/xml/"
+cp /tmp/lumen_overlay/res/xml/accessibility_service_config.xml "$R/xml/"
+cp /tmp/lumen_overlay/java/*.java "$J/"
+python3 /tmp/lumen_overlay/patch_manifest.py
 
 if [ -f android/variables.gradle ]; then
   sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 26/' android/variables.gradle
 fi
 
-echo "Lumen Android project generated (app.lumen.ai, LumenDevice plugin)."
-}
-EOF
+echo "Lumen Android project generated (app.lumen.ai, LumenDevice plugin, wake word + overlay + voice shim)."
